@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建立 MyApps 資料庫向導</title>
+<style>
+  :root { --bg:#0f1117; --card:#181b24; --line:#2a2f3d; --tx:#e8ebf2; --sub:#9aa4b8; --ok:#35c46a; --warn:#e0a72a; --err:#e0574f; --acc:#4f8cff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--tx); font:15px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+  .wrap { max-width:760px; margin:0 auto; padding:28px 18px 60px; }
+  h1 { font-size:22px; margin:0 0 6px; }
+  .lead { color:var(--sub); margin:0 0 22px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 18px 16px; margin-bottom:16px; }
+  .step { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .num { width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:13px; background:#232838; color:var(--acc); flex:none; }
+  .step h2 { font-size:16px; margin:0; }
+  .st { margin-left:auto; font-size:12px; padding:2px 10px; border-radius:999px; border:1px solid var(--line); color:var(--sub); white-space:nowrap; }
+  .st.ok { color:var(--ok); border-color:rgba(53,196,106,.4); }
+  .st.err { color:var(--err); border-color:rgba(224,87,79,.4); }
+  .st.run { color:var(--acc); border-color:rgba(79,140,255,.4); }
+  .sub { color:var(--sub); font-size:13.5px; margin:4px 0 10px; }
+  pre { background:#0c0e14; border:1px solid var(--line); border-radius:10px; padding:12px; overflow:auto; max-height:320px; font:12.5px/1.55 ui-monospace,Consolas,monospace; white-space:pre-wrap; word-break:break-all; margin:0 0 8px; }
+  button { background:var(--acc); color:#fff; border:0; border-radius:9px; padding:9px 16px; font-size:14px; cursor:pointer; }
+  button:disabled { background:#2b3142; color:#6d7790; cursor:default; }
+  .link { color:var(--acc); text-decoration:none; }
+  .link:hover { text-decoration:underline; }
+  .result { margin-top:6px; font-size:13.5px; white-space:pre-wrap; word-break:break-all; }
+  .result.ok { color:var(--ok); }
+  .result.err { color:var(--err); }
+  code { background:#0c0e14; padding:1px 5px; border-radius:5px; }
+  .bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>建立 MyApps 資料庫向導</h1>
+  <p class="lead">這個頁面幫你對 Firebase 新專案 <code>app-download-center</code> 建立 Realtime Database 並把舊資料搬過去。需要你用專案擁有者的 Google 帳號登入。</p>
+
+  <div class="card">
+    <div class="step"><span class="num">1</span><h2>開啟 Realtime Database 頁面</h2><span class="st" id="s1">待做</span></div>
+    <p class="sub">登入 Google 帳號（必須是 Firebase 專案擁有者），開這個連結，按「建立資料庫」：</p>
+    <div class="bar">
+      <a class="link" href="https://console.firebase.google.com/project/app-download-center/database/app-download-center-default-rtdb/data" target="_blank" rel="noopener">開啟 Firebase 控制台 → Realtime Database</a>
+    </div>
+    <p class="sub" style="margin-top:8px">接下來這幾步照著做：<br>
+    ① 選 <b>asia-southeast1 (Singapore)</b> → 按「下一步」<br>
+    ② 規則選「以<b>鎖定模式</b>啟動」（等會第 2 步會寫入正確規則）<br>
+    ③ 按「建立資料庫」等它完成（約 1 分鐘）</p>
+  </div>
+
+  <div class="card">
+    <div class="step"><span class="num">2</span><h2>下載並登入 Google Cloud SDK</h2><span class="st" id="s2">待做</span></div>
+    <p class="sub">在電腦上安裝 Google Cloud SDK（Windows 用官方安裝程式即可），裝好後開 PowerShell / 終端機跑：</p>
+    <pre>gcloud init</pre>
+    <p class="sub">並在登入時選你的 Firebase 專案 <code>app-download-center</code>。或者你已經有 gcloud 也可以直接用瀏覽器登入：</p>
+    <pre>gcloud auth login</pre>
+  </div>
+
+  <div class="card">
+    <div class="step"><span class="num">3</span><h2>一鍵寫入規則 + 匯入資料</h2><span class="st" id="s3">待做</span></div>
+    <p class="sub">複製下面整段貼進終端機執行（用你剛登入的 gcloud 帳號，腳本不含任何密鑰）：</p>
+    <pre id="script">載入中…</pre>
+    <div class="bar">
+      <button id="copyBtn" type="button">複製脚本</button>
+      <button id="verifyBtn" type="button">我執行完了，驗證資料庫</button>
+    </div>
+    <div class="result" id="verifyResult"></div>
+  </div>
+</div>
+
+<script id="old-dump" type="application/json">{"apps": {"example-app": {"description": "这是一个示例应用，用来演示下载站的展示效果。\n\n把 apps.json 里的这一条换成你自己的应用信息即可。\n\n下载链接（file 字段）填写 GitHub Releases 的附件地址，格式：\nhttps://github.com/用户名/仓库名/releases/download/v1.0.0/包名-1.0.0.apk\n发布步骤：在 GitHub 仓库里点 Releases -> Draft a new release -> 填 Tag 和标题 -> 上传 APK 附件 -> Publish。\n\n同一个应用如果有多条适配版本，在 versions 数组里继续加；每条可以有自己的 version / size / file / minSdk / maxSdk。", "developer": "Oscar", "downloads": "1,024", "file": "apk/example-app-1.0.0.apk", "icon": "icons/example-app.png", "maxSdk": "Android 15", "minSdk": "Android 8.0", "name": "示例应用", "package": "com.example.myapp", "platform": "Android", "rating": 4.8, "size": "12.5 MB", "tutorial": {"steps": ["点击页面上的「下载 APK」，等待下载完成", "在通知栏或「文件管理」里找到刚下载的 .apk 文件", "如果系统提示「禁止安装未知来源应用」，请在设置里允许该来源", "点击「安装」，完成后返回桌面打开应用"], "title": "安装教程"}, "updated": "2026-12-01", "version": "1.0.0", "versions": [{"file": "apk/example-app-1.0.0.apk", "maxSdk": "Android 15", "minSdk": "Android 8.0", "size": "12.5 MB", "updated": "2026-12-01", "version": "1.0.0"}, {"file": "apk/example-app-0.9.0.apk", "maxSdk": "Android 12", "minSdk": "Android 7.0", "size": "11.0 MB", "updated": "2026-10-15", "version": "0.9.0"}]}, "example-win": {"description": "Windows 平台的示例应用。\n\n同一款应用如果适配不同系统，可以在 versions 里各放一条，例如一条 Windows 10、一条 Windows 7。", "developer": "Oscar", "downloads": "256", "file": "", "icon": "", "maxSdk": "Windows 11", "minSdk": "Windows 10", "name": "示例桌面工具", "package": "com.example.desktoptool", "platform": "Windows", "rating": 4.6, "size": "18.2 MB", "updated": "2026-11-20", "version": "1.0.0", "versions": [{"file": "", "maxSdk": "Windows 11", "minSdk": "Windows 10", "size": "18.2 MB", "updated": "2026-11-20", "version": "1.0.0"}, {"file": "", "maxSdk": "Windows 8.1", "minSdk": "Windows 7", "size": "16.8 MB", "updated": "2026-09-05", "version": "1.0.0-legacy"}]}, "usbvault": {"description": "USB 保險箱（UsbVault）—— 為 U 盤而設的檔案加密工具。\n· 用密碼把 U 盤上的檔案加密成 .uvx 密文，只有輸入密碼才能解鎖還原\n· 綠色免安裝：單一個 exe，插到任何 Windows 電腦都能用\n· 加密：AES-256-CBC + HMAC-SHA256，密碼經 PBKDF2 20 萬次迭代派生\n· 支援繁體中文 / 简体中文 / English 介面\n\n安裝：下載 UsbVaultSetup.exe 後雙擊，它會偵測你的硬碟與 U 盤讓你選擇安裝位置（可多選）。\n系統需求：64 位元 Windows 10（1607 及以上）/ Windows 11。", "developer": "Oscar", "downloads": "0", "file": "https://github.com/oscar114515/UsbVault/releases/download/v0.1.0/UsbVaultSetup.exe", "githubRepo": "oscar114515/UsbVault", "icon": "", "maxSdk": "Windows 11", "minSdk": "Windows 10", "name": "USB 保險箱", "package": "com.oscar.usbvault", "platform": "Windows", "rating": 5.0, "size": "682 KB", "tutorial": {"steps": ["點「下載 EXE」或「複製直鏈」把安裝程式下載到電腦上", "雙擊 UsbVaultSetup.exe，依安裝精靈選擇要安裝的 U 盤（可多選）", "閱讀並同意「使用者協議」與「隱私權政策」", "確認安裝位置後按「確定安裝」", "到 U 盤根目錄雙擊 UsbVault.exe，選語言 → 設定密碼（至少 6 位，請記牢）", "把要保護的檔案放進 U 盤，按「上鎖」；以後輸入密碼即可「解鎖」還原"], "title": "安裝與使用教程"}, "updated": "2026-12-29", "version": "0.1.0", "versions": [{"file": "https://github.com/oscar114515/UsbVault/releases/download/v0.1.0/UsbVaultSetup.exe", "maxSdk": "Windows 11", "minSdk": "Windows 10", "size": "682 KB", "updated": "2026-12-29", "version": "0.1.0"}], "visible": true}}}</script>
+<script>
+const OLD_DUMP = JSON.parse(document.getElementById("old-dump").textContent);
+const PROJECT = "app-download-center";
+const DB = "https://app-download-center-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+// 生成终端脚本（规则 + 汇入旧库 myapps 数据）
+function buildScript() {
+  const json = JSON.stringify(OLD_DUMP);
+  return [
+    "set -e",
+    "PROJECT=\"" + PROJECT + "\"",
+    "DB=\"" + DB + "\"",
+    "TOKEN=\"$(gcloud auth print-access-token)\"",
+    "AUTH=\"Authorization: Bearer ${TOKEN}\"",
+    "echo '>> 账号: ' $(gcloud auth list --filter=status:ACTIVE --format='value(account)')",
+    "echo '>> 部署规则: myapps 所有人可读、仅登录可写'",
+    "cat > /tmp/rules.json <<'RULES'",
+    '{"rules":{"myapps":{".read":true,".write":"auth != null"}}}',
+    "RULES",
+    "R=\"$(python3 -c 'import json;print(json.dumps(open(\"/tmp/rules.json\").read()))')\"",
+    "curl -sS -X POST \"https://firebaserules.googleapis.com/v1/projects/${PROJECT}/rulesets\" -H \"${AUTH}\" -H 'Content-Type: application/json' -d \"{\\\"source\\\":{\\\"files\\\":[{\\\"name\\\":\\\"firebase.rules.json\\\",\\\"content\\\":${R}}]}}\" > /tmp/rs.json",
+    "RS=\"$(python3 -c 'import json;print(json.load(open(\"/tmp/rs.json\"))[\"name\"])')\"",
+    "curl -sS -X PUT \"https://firebaserules.googleapis.com/v1/projects/${PROJECT}/releases/RTDB_RULES\" -H \"${AUTH}\" -H 'Content-Type: application/json' -d \"{\\\"name\\\":\\\"projects/${PROJECT}/releases/RTDB_RULES\\\",\\\"rulesetName\\\":\\\"${RS}\\\"}\" > /dev/null",
+    "echo '>> 匯入旧库数据'",
+    "cat > /tmp/myapps.json <<'JSON'",
+    json,
+    "JSON",
+    "curl -sS -X PUT \"${DB}/myapps.json\" -H 'Content-Type: application/json' --data-binary @/tmp/myapps.json",
+    "echo",
+    "echo '>> OK'",
+  ].join("\n");
+}
+
+document.getElementById("script").textContent = buildScript();
+
+document.getElementById("copyBtn").addEventListener("click", async () => {
+  const t = document.getElementById("script").textContent;
+  try { await navigator.clipboard.writeText(t); document.getElementById("copyBtn").textContent = "已复制 ✓"; setTimeout(()=>document.getElementById("copyBtn").textContent="複製脚本", 1500); }
+  catch(e) { alert("浏览器的剪贴板被拒绝，请手动选中文本复制"); }
+});
+
+document.getElementById("verifyBtn").addEventListener("click", async () => {
+  const el = document.getElementById("verifyResult");
+  el.className = "result"; el.textContent = "验证中…";
+  try {
+    const r = await fetch(DB + "/myapps/apps.json", { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    const ids = Object.keys(d || {});
+    el.className = "result ok";
+    el.textContent = "成功！新库已有 " + ids.length + " 个应用：" + ids.join("、") + "\n下载站与后台会自动改用新库，无需再改任何东西。";
+    document.getElementById("s1").className = "st ok"; document.getElementById("s1").textContent = "已连接";
+  } catch (e) {
+    el.className = "result err";
+    el.textContent = "还读不到新库（" + e.message + "）。请确认：\n① 第 1 步的 Realtime Database 已建立且区域是 asia-southeast1；\n② 第 3 步脚本已完整执行、没有报错。";
+  }
+});
+</script>
+</body>
+</html>
