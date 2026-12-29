@@ -1,13 +1,15 @@
-/* MyApps 共用 Firebase 設定（與「1E 班級聊天室」同一個 Firebase 專案，但用獨立節點 myapps/）。 */
+/* MyApps 共用 Firebase 設定（專案 app-download-center，資料庫節點 myapps/）。
+   databaseURL：Realtime Database 建在 asia-southeast1；如專案建在其他區域，
+   把這一行改成控制台「Realtime Database」頁面顯示的網址即可。 */
 window.MYAPPS_FIREBASE = {
-  apiKey: "AIzaSyCO0QP8S01jrmSeTWg2_UxOwDM4jsFya0o",
-  authDomain: "e-fb-a5b1d.firebaseapp.com",
-  databaseURL: "https://e-fb-a5b1d-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "e-fb-a5b1d",
-  storageBucket: "e-fb-a5b1d.firebasestorage.app",
-  messagingSenderId: "88151080220",
-  appId: "1:88151080220:web:f524696c3cac1618d68ed9"
+  apiKey: "AIzaSyDK-fYMVftYwzo_5sWGX8EE2ZxrmaxZgu4",
+  authDomain: "app-download-center.firebaseapp.com",
+  databaseURL: "https://app-download-center-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "app-download-center",
+  storageBucket: "app-download-center.firebasestorage.app",
+  messagingSenderId: "135112880934",
+  appId: "1:135112880934:web:003166bad79a4f2080c7e7",
+  measurementId: "G-PZSXF31MY6"
 };
-/* 前端讀 Firebase（ES module）的入口，實際 import 在 app.js 內（動態 import firebase 庫） */
-window.MYAPPS_DB_URL = "https://e-fb-a5b1d-default-rtdb.asia-southeast1.firebasedatabase.app";
+window.MYAPPS_DB_URL = "https://app-download-center-default-rtdb.asia-southeast1.firebasedatabase.app";
 window.MYAPPS_NODE = "myapps/apps";

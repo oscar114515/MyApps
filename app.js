@@ -473,7 +473,7 @@
     /* Firebase Realtime Database（REST）：優先，後台一改就即時生效 */
     function loadFromFirebase() {
       if (window.location.protocol === 'file:') return Promise.reject(new Error('file:// 不連 Firebase'));
-      var url = (window.MYAPPS_DB_URL || 'https://e-fb-a5b1d-default-rtdb.asia-southeast1.firebasedatabase.app')
+      var url = (window.MYAPPS_DB_URL || 'https://app-download-center-default-rtdb.asia-southeast1.firebasedatabase.app')
         + '/myapps/apps.json';
       return fetch(url, { cache: 'no-store' }).then(function (r) {
         if (!r.ok) throw new Error('Firebase HTTP ' + r.status);
