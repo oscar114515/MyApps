@@ -470,17 +470,38 @@
     var y = document.getElementById('year');
     if (y) y.textContent = new Date().getFullYear();
 
+    /* Firebase Realtime Database（REST）：優先，後台一改就即時生效 */
+    function loadFromFirebase() {
+      if (window.location.protocol === 'file:') return Promise.reject(new Error('file:// 不連 Firebase'));
+      var url = (window.MYAPPS_DB_URL || 'https://e-fb-a5b1d-default-rtdb.asia-southeast1.firebasedatabase.app')
+        + '/myapps/apps.json';
+      return fetch(url, { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('Firebase HTTP ' + r.status);
+        return r.json();
+      }).then(function (v) {
+        if (!v) throw new Error('Firebase 無資料');
+        var list = Array.isArray(v) ? v.filter(Boolean) : Object.keys(v).map(function (k) { return v[k]; });
+        list = list.filter(function (a) { return a && a.id; });
+        list.sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); });
+        return { apps: list, osOptions: window.__OS_OPTIONS__ || {} };
+      });
+    }
+
     function loadData() {
       // 直接双击打开（file://）时浏览器会拦截 fetch，退回内嵌数据
       if (window.location.protocol === 'file:' && window.__APPS_FALLBACK__) {
         return Promise.resolve({ apps: window.__APPS_FALLBACK__, osOptions: window.__OS_OPTIONS__ || {} });
       }
-      return fetch(DATA_URL).then(function (r) {
-        if (!r.ok) throw new Error('加载失败');
-        return r.json();
-      }).catch(function () {
-        if (window.__APPS_FALLBACK__) return { apps: window.__APPS_FALLBACK__ };
-        throw new Error('加载失败');
+      // 先試 Firebase（資料只在 Firebase，圖片/安裝包由 GitHub 直鏈）
+      return loadFromFirebase().catch(function () {
+        // 退回靜態 apps.json
+        return fetch(DATA_URL).then(function (r) {
+          if (!r.ok) throw new Error('加载失败');
+          return r.json();
+        }).catch(function () {
+          if (window.__APPS_FALLBACK__) return { apps: window.__APPS_FALLBACK__ };
+          throw new Error('加载失败');
+        });
       });
     }
 

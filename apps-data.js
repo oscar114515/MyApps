@@ -15,14 +15,14 @@ window.__APPS_FALLBACK__ = [
     "minSdk": "Windows 10",
     "maxSdk": "Windows 11",
     "icon": "",
-    "file": "https://github.com/Oscar114514/UsbVault/releases/download/v0.1.0/UsbVaultSetup.exe",
+    "file": "https://github.com/oscar114515/UsbVault/releases/download/v0.1.0/UsbVaultSetup.exe",
     "description": "USB 保險箱（UsbVault）—— 為 U 盤而設的檔案加密工具。\n· 用密碼把 U 盤上的檔案加密成 .uvx 密文，只有輸入密碼才能解鎖還原\n· 綠色免安裝：單一個 exe，插到任何 Windows 電腦都能用\n· 加密：AES-256-CBC + HMAC-SHA256，密碼經 PBKDF2 20 萬次迭代派生\n· 支援繁體中文 / 简体中文 / English 介面\n\n安裝：下載 UsbVaultSetup.exe 後雙擊，它會偵測你的硬碟與 U 盤讓你選擇安裝位置（可多選）。\n系統需求：64 位元 Windows 10（1607 及以上）/ Windows 11。",
     "screenshots": [],
     "versions": [
       {
         "version": "0.1.0",
         "size": "682 KB",
-        "file": "https://github.com/Oscar114514/UsbVault/releases/download/v0.1.0/UsbVaultSetup.exe",
+        "file": "https://github.com/oscar114515/UsbVault/releases/download/v0.1.0/UsbVaultSetup.exe",
         "minSdk": "Windows 10",
         "maxSdk": "Windows 11",
         "updated": "2026-12-29"
@@ -39,7 +39,8 @@ window.__APPS_FALLBACK__ = [
         "把要保護的檔案放進 U 盤，按「上鎖」；以後輸入密碼即可「解鎖」還原"
       ]
     },
-    "visible": true
+    "visible": true,
+    "githubRepo": "oscar114515/UsbVault"
   },
   {
     "id": "example-app",

@@ -8,21 +8,21 @@
 <style>
   :root{
     --green:#24cd77;--green-dark:#1aa862;--bg:#f2f5f9;--card:#fff;--border:#e7e7e7;
-    --text:#5e5e5e;--text-title:#3c4043;--text-3:#9aa0a6;--red:#e5484d;
+    --text:#5e5e5e;--text-title:#3c4043;--text-3:#9aa0a6;--red:#e5484d;--amber:#b45309;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);
        font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px}
-  .wrap{max-width:860px;margin:0 auto;padding:24px 16px 60px}
+  .wrap{max-width:920px;margin:0 auto;padding:24px 16px 60px}
   h1{font-size:20px;color:var(--text-title);margin:0 0 4px}
   .sub{font-size:13px;color:var(--text-3);margin-bottom:18px}
   .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
-  .row{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid #f0f0f0}
+  .row{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid #f0f0f0;flex-wrap:wrap}
   .row:last-child{border-bottom:none}
   .app-icon{width:42px;height:42px;border-radius:10px;background:#eef2f7;color:#8a94a6;
             display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;overflow:hidden;flex:none}
   .app-icon img{width:100%;height:100%;object-fit:cover}
-  .info{flex:1;min-width:0}
+  .info{flex:1;min-width:180px}
   .name{font-size:15px;color:var(--text-title);font-weight:600}
   .meta{font-size:12px;color:var(--text-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .badge{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:600;flex:none}
@@ -35,192 +35,271 @@
   .btn-toggle-on{color:var(--green-dark);border-color:#bfe9d3}
   .btn-toggle-off{color:var(--red);border-color:#f2c4c4}
   .hint{font-size:12px;color:var(--text-3);line-height:1.7;margin-top:10px}
-  .pill{display:inline-flex;align-items:center;gap:6px}
-  .bar{display:flex;gap:10px;align-items:center;margin-bottom:12px}
-  .bar .grow{flex:1}
+  .bar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+  .bar .grow{flex:1;min-width:160px}
   pre{background:#0f172a;color:#d6e2f5;border-radius:10px;padding:12px;font-size:12px;line-height:1.6;
       max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:10px 0 0}
   .ok{color:var(--green-dark)} .err{color:var(--red)}
   a.back{color:var(--green);text-decoration:none;font-size:13px}
   label{font-size:13px;color:var(--text-title);font-weight:600}
-  input[type=text]{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font:inherit;
-                   font-size:12px}
+  input[type=text],input[type=password],textarea,select{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font:inherit}
+  input[type=text],input[type=password]{font-size:12px}
+  textarea{font-size:12px;min-height:70px;resize:vertical}
+  .field{margin-bottom:10px}
+  .field label{display:block;margin-bottom:4px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .muted{color:var(--text-3);font-size:12px}
+  .tag{font-size:11px;background:#eef2f7;border-radius:6px;padding:2px 6px;color:#5e6b7a}
+  details{margin-top:10px}
+  summary{cursor:pointer;font-weight:600;color:var(--text-title)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>MyApps 管理后台</h1>
-  <div class="sub">上架 / 下架应用 · <a class="back" href="index.html">← 回到下载站</a></div>
+  <div class="sub">資料存 Firebase · 圖片與安裝包由 GitHub 直鏈 · <a class="back" href="index.html">← 回到下载站</a></div>
+
+  <div class="card" id="status-card">
+    <div class="muted" id="status-text">載入中…</div>
+  </div>
 
   <div class="card">
     <div class="bar">
-      <div class="grow"><label>统计</label> <span id="counts" style="font-size:13px;color:var(--text)"></span></div>
+      <div class="grow"><label>應用列表</label> <span id="counts" style="font-size:13px;color:var(--text)"></span></div>
+      <button id="btn-add">＋ 上架新應用</button>
       <button id="btn-load">🔄 重新載入</button>
     </div>
     <div id="list"><div class="meta">載入中…</div></div>
     <div class="hint">
       · 「已上架」的應用會顯示在首頁與可下載；「已下架」的應用從前台消失，詳情頁會顯示「已下架」。<br>
-      · 直接改 <code>apps.json</code> 的 <code>visible</code> 欄位（<code>true</code> / <code>false</code>）也一樣生效。
+      · 應用資料（名稱、描述、版本、visible 上架狀態等）存在 <b>Firebase Realtime Database</b>。<br>
+      · <b>圖片（icon / 截圖）與安裝包 APK/EXE 不走 Firebase</b>：由每個應用的 <code>githubRepo</code> 自動拼接出 GitHub Releases 直鏈。
     </div>
   </div>
 
-  <div class="card">
-    <div class="bar">
-      <label style="flex:1">GitHub 自動上架/下架</label>
+  <!-- 新增/編輯表單 -->
+  <div class="card" id="editor-card" hidden>
+    <div class="bar"><div class="grow"><label id="editor-title">上架新應用</label></div>
+      <button id="btn-cancel-edit">取消</button></div>
+    <div class="field"><label>應用 ID（唯一，英文小寫）</label><input type="text" id="f-id" placeholder="例如 usbvault"></div>
+    <div class="grid2">
+      <div class="field"><label>名稱</label><input type="text" id="f-name" placeholder="USB 保險箱"></div>
+      <div class="field"><label>平台</label><select id="f-platform"><option>Android</option><option>Windows</option></select></div>
     </div>
-    <div class="hint" style="margin-top:0">
-      填入一個有 repo 權限的 GitHub Token（只存在你自己瀏覽器，不會上傳到別處），點按鈕時直接改 GitHub 上的 <code>apps.json</code> 並推送，GitHub Pages 會在約 1 分鐘後自動更新。
+    <div class="grid2">
+      <div class="field"><label>GitHub 倉庫（owner/repo）—— 圖片與安裝包都從這裡抓直鏈</label><input type="text" id="f-repo" placeholder="oscar114515/UsbVault"></div>
+      <div class="field"><label>版本</label><input type="text" id="f-version" placeholder="0.1.0"></div>
     </div>
-    <div style="margin-top:10px"><input type="text" id="gh-token" placeholder="ghp_... 或 github_pat_..." autocomplete="off"></div>
-    <div class="bar" style="margin:10px 0 0">
-      <div class="grow" style="font-size:12px;color:var(--text-3)">倉庫：<code id="repo-name"></code></div>
-      <button id="btn-save-token">儲存 Token</button>
+    <div class="grid3">
+      <div class="field"><label>大小</label><input type="text" id="f-size" placeholder="682 KB"></div>
+      <div class="field"><label>最低系統</label><input type="text" id="f-minsdk" placeholder="Windows 10"></div>
+      <div class="field"><label>最高系統</label><input type="text" id="f-maxsdk" placeholder="Windows 11"></div>
     </div>
-    <pre id="gh-log" hidden></pre>
+    <div class="grid2">
+      <div class="field"><label>圖示（GitHub 路徑，可留空自動找）</label><input type="text" id="f-icon" placeholder="icons/usbvault.png"></div>
+      <div class="field"><label>安裝包檔名（Release 附件名，可留空自動找）</label><input type="text" id="f-file" placeholder="UsbVaultSetup.exe"></div>
+    </div>
+    <div class="field"><label>描述</label><textarea id="f-desc" placeholder="應用介紹…"></textarea></div>
+    <div class="bar" style="margin:0">
+      <label style="margin-right:6px">上架狀態</label>
+      <select id="f-visible" style="width:auto"><option value="true">已上架</option><option value="false">已下架</option></select>
+      <div class="grow"></div>
+      <button id="btn-save-app" style="background:var(--green);color:#fff;border-color:var(--green)">儲存到 Firebase</button>
+    </div>
+    <div class="hint" id="editor-hint"></div>
   </div>
 </div>
 
-<script src="apps-data.js"></script>
-<script>
-(function () {
-  'use strict';
-  var APPS_JSON_URL = 'apps.json';
-  var REPO = 'Oscar114514/MyApps';        // 下載站倉庫（可改）
-  var FILE = 'apps.json';
-  var TOKEN_KEY = 'myapps_gh_token';
-  var apps = [];
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, onValue, set, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-  function $(s) { return document.querySelector(s); }
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
-      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  }
+const firebaseConfig = {
+  apiKey: "AIzaSyCO0QP8S01jrmSeTWg2_UxOwDM4jsFya0o",
+  authDomain: "e-fb-a5b1d.firebaseapp.com",
+  databaseURL: "https://e-fb-a5b1d-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "e-fb-a5b1d",
+  storageBucket: "e-fb-a5b1d.firebasestorage.app",
+  messagingSenderId: "88151080220",
+  appId: "1:88151080220:web:f524696c3cac1618d68ed9"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const APPS_REF = ref(db, 'myapps/apps');
+const META_REF = ref(db, 'myapps/meta');
 
-  function loadLocal() {
-    return fetch(APPS_JSON_URL).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }).catch(function () {
-      return { apps: window.__APPS_FALLBACK__ || [] };
-    });
-  }
+const $ = (s) => document.querySelector(s);
+let apps = [];          // [{id, ...}]
+let editingId = null;
 
-  function render() {
-    var list = $('#list');
-    var on = 0, off = 0;
-    list.innerHTML = '';
-    apps.forEach(function (a) {
-      var vis = a.visible !== false;
-      if (vis) on++; else off++;
-      var row = document.createElement('div');
-      row.className = 'row';
-      var ch = esc((a.name || '?').trim().charAt(0).toUpperCase());
-      row.innerHTML =
-        '<div class="app-icon">' + (a.icon ? '<img src="' + esc(a.icon) + '" alt="">' : ch) + '</div>' +
-        '<div class="info">' +
-          '<div class="name">' + esc(a.name) + ' <span class="badge ' + (vis ? 'on' : 'off') + '">' + (vis ? '已上架' : '已下架') + '</span></div>' +
-          '<div class="meta">' + esc(a.id) + ' · ' + esc(a.platform || '') + ' · v' + esc(a.version || '') + '</div>' +
-        '</div>' +
-        '<button class="toggle ' + (vis ? 'btn-toggle-off' : 'btn-toggle-on') + '" data-id="' + esc(a.id) + '">' + (vis ? '下架' : '上架') + '</button>';
-      list.appendChild(row);
-    });
-    $('#counts').textContent = '共 ' + apps.length + ' 個應用（已上架 ' + on + ' · 已下架 ' + off + '）';
-    Array.prototype.forEach.call(document.querySelectorAll('.toggle'), function (btn) {
-      btn.addEventListener('click', function () { toggle(btn.getAttribute('data-id'), btn); });
-    });
-  }
-
-  function toggle(id, btn) {
-    var app = apps.filter(function (a) { return a.id === id; })[0];
-    if (!app) return;
-    var newVis = !(app.visible !== false);
-    var token = localStorage.getItem(TOKEN_KEY) || '';
-    if (!token) {
-      // 沒 token：只在瀏覽器本地改（不持久），提示需去 GitHub 改
-      app.visible = newVis;
-      render();
-      alert('已在本頁切換為「' + (newVis ? '已上架' : '已下架') + '」，但未寫回 GitHub。\n要持久生效：填好下方 GitHub Token，或用「下載 apps.json」後手動上傳到 GitHub。');
-      return;
-    }
-    btn.disabled = true;
-    ghToggle(id, newVis, token).then(function () {
-      app.visible = newVis;
-      render();
-    }).catch(function (e) {
-      btn.disabled = false;
-      log('❌ ' + e.message);
-      alert('更新失敗：' + e.message);
-    });
-  }
-
-  // ── GitHub API：讀 apps.json → 改 visible → 寫回 ──
-  function log(msg) {
-    var pre = $('#gh-log');
-    pre.hidden = false;
-    pre.textContent += msg + '\n';
-    pre.scrollTop = pre.scrollHeight;
-  }
-
-  function api(path, opts) {
-    var token = localStorage.getItem(TOKEN_KEY) || '';
-    opts = opts || {};
-    opts.headers = Object.assign({
-      'Authorization': 'token ' + token,
-      'Accept': 'application/vnd.github+json'
-    }, opts.headers || {});
-    return fetch('https://api.github.com' + path, opts).then(function (r) {
-      return r.json().then(function (j) {
-        if (!r.ok) throw new Error((j && j.message) || ('HTTP ' + r.status));
-        return j;
-      });
-    });
-  }
-
-  function ghToggle(id, newVis, token) {
-    return api('/repos/' + REPO + '/contents/' + FILE).then(function (info) {
-      var content = decodeBase64Utf8(info.content);
-      var data = JSON.parse(content);
-      var target = (data.apps || []).filter(function (a) { return a.id === id; })[0];
-      if (!target) throw new Error('在 apps.json 找不到 ' + id);
-      target.visible = newVis;
-      var newText = JSON.stringify(data, null, 2) + '\n';
-      return api('/repos/' + REPO + '/contents/' + FILE, {
-        method: 'PUT',
-        body: JSON.stringify({
-          message: (newVis ? '上架 ' : '下架 ') + id,
-          content: btoa(unescape(encodeURIComponent(newText))),
-          sha: info.sha,
-          branch: 'main'
-        })
-      });
-    });
-  }
-
-  function decodeBase64Utf8(b64) {
-    return decodeURIComponent(escape(atob(b64.replace(/\s/g, ''))));
-  }
-
-  // ── 初始化 ──
-  document.addEventListener('DOMContentLoaded', function () {
-    $('#repo-name').textContent = REPO;
-    loadLocal().then(function (d) {
-      apps = (d && d.apps) || [];
-      render();
-    });
-    var tokenInput = $('#gh-token');
-    tokenInput.value = localStorage.getItem(TOKEN_KEY) || '';
-    $('#btn-save-token').addEventListener('click', function () {
-      var v = tokenInput.value.trim();
-      if (v) localStorage.setItem(TOKEN_KEY, v); else localStorage.removeItem(TOKEN_KEY);
-      log(v ? '✅ Token 已儲存在這個瀏覽器' : '已清除 Token');
-    });
-    $('#btn-load').addEventListener('click', function () {
-      loadLocal().then(function (d) { apps = (d && d.apps) || []; render(); });
-    });
-    // 若在 GitHub Pages 上，順便用 API 讀最新（拿 token 才能讀私有/最新 commit；公開 repo 可無 token）
-    // 這裡為避免 CORS/rate-limit 影響，仍以本地 apps.json 為準，改完後重新載入頁面即可。
+/* ---------- icon URL：由 githubRepo + icon 路徑拼 ---------- */
+function iconUrl(a) {
+  if (a.icon && /^https?:\/\//i.test(a.icon)) return a.icon;
+  if (a.githubRepo && a.icon) return `https://raw.githubusercontent.com/${a.githubRepo}/main/${a.icon}`;
+  return '';
+}
+function appRows() {
+  const list = $('#list');
+  list.innerHTML = '';
+  let on = 0, off = 0;
+  apps.forEach(a => {
+    const vis = a.visible !== false;
+    if (vis) on++; else off++;
+    const row = document.createElement('div');
+    row.className = 'row';
+    const ch = (a.name || '?').trim().charAt(0).toUpperCase();
+    const iu = iconUrl(a);
+    const fileUrl = a.file || '';
+    row.innerHTML =
+      `<div class="app-icon">${iu ? `<img src="${esc(iu)}" alt="">` : esc(ch)}</div>` +
+      `<div class="info">` +
+        `<div class="name">${esc(a.name)} <span class="badge ${vis ? 'on' : 'off'}">${vis ? '已上架' : '已下架'}</span></div>` +
+        `<div class="meta">${esc(a.id)} · ${esc(a.platform || '')} · v${esc(a.version || '')}` +
+          (a.githubRepo ? ` · ${esc(a.githubRepo)}` : ' · <span style="color:#b45309">未設 GitHub 倉庫</span>') + `</div>` +
+        (fileUrl ? `<div class="meta" style="font-size:11px"><a href="${esc(fileUrl)}" target="_blank" rel="noopener">${esc(fileUrl)}</a></div>` : '') +
+      `</div>` +
+      `<button class="btn-edit" data-id="${esc(a.id)}">編輯</button>` +
+      `<button class="btn-toggle ${vis ? 'btn-toggle-off' : 'btn-toggle-on'}" data-id="${esc(a.id)}">${vis ? '下架' : '上架'}</button>`;
+    list.appendChild(row);
   });
-})();
+  $('#counts').textContent = `共 ${apps.length} 個應用（已上架 ${on} · 已下架 ${off}）`;
+  document.querySelectorAll('.btn-toggle').forEach(b => b.addEventListener('click', () => toggleVisible(b.dataset.id)));
+  document.querySelectorAll('.btn-edit').forEach(b => b.addEventListener('click', () => startEdit(b.dataset.id)));
+}
+function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+/* ---------- 上下架 ---------- */
+async function toggleVisible(id) {
+  const a = apps.find(x => x.id === id);
+  if (!a) return;
+  const nv = !(a.visible !== false);
+  a.visible = nv;
+  try {
+    await set(ref(db, 'myapps/apps/' + id + '/visible'), nv);
+    $('#status-text').textContent = `✅ ${a.name} 已${nv ? '上架' : '下架'}（已寫入 Firebase）`;
+    appRows();
+  } catch (e) {
+    a.visible = !nv;
+    $('#status-text').textContent = '❌ 寫入 Firebase 失敗：' + e.message;
+  }
+}
+
+/* ---------- 由 GitHub 自動補直鏈 ---------- */
+async function ghJson(path) {
+  const r = await fetch('https://api.github.com' + path, { headers: { 'Accept': 'application/vnd.github+json' } });
+  if (!r.ok) throw new Error('GitHub ' + r.status);
+  return r.json();
+}
+async function resolveLinks(appObj) {
+  const repo = (appObj.githubRepo || '').trim();
+  if (!repo) return appObj;
+  const out = { ...appObj };
+  // icon：有指定就用指定，沒指定就找 repo 內 icons/<id>.*
+  if (!out.icon) {
+    try {
+      const tree = await ghJson(`/repos/${repo}/git/trees/main?recursive=1`);
+      const cand = (tree.tree || []).find(f => /(^|\/)icons\/[^/]+\.(png|jpe?g|webp|svg)$/i.test(f.path) && f.path.toLowerCase().includes(String(out.id || '').toLowerCase()))
+                || (tree.tree || []).find(f => /(^|\/)icons\/[^/]+\.(png|jpe?g|webp|svg)$/i.test(f.path));
+      if (cand) out.icon = cand.path;
+    } catch (e) { /* 忽略 */ }
+  }
+  // file：有指定就用指定，沒指定就用最新 release 的第一個附件
+  if (!out.file) {
+    try {
+      const rel = await ghJson(`/repos/${repo}/releases/latest`);
+      const assets = rel.assets || [];
+      const ext = (out.platform || 'Android') === 'Windows' ? /\.exe$/i : /\.apk$/i;
+      const pick = assets.find(x => ext.test(x.name)) || assets[0];
+      if (pick) out.file = pick.browser_download_url;
+    } catch (e) { /* 沒 release 就算了 */ }
+  }
+  return out;
+}
+
+/* ---------- 表單 ---------- */
+function showEditor(title, app) {
+  $('#editor-card').hidden = false;
+  $('#editor-title').textContent = title;
+  const a = app || {};
+  $('#f-id').value = a.id || '';
+  $('#f-id').disabled = !!editingId;
+  $('#f-name').value = a.name || '';
+  $('#f-platform').value = a.platform || 'Android';
+  $('#f-repo').value = a.githubRepo || '';
+  $('#f-version').value = a.version || '';
+  $('#f-size').value = a.size || '';
+  $('#f-minsdk').value = a.minSdk || '';
+  $('#f-maxsdk').value = a.maxSdk || '';
+  $('#f-icon').value = a.icon || '';
+  $('#f-file').value = a.file || '';
+  $('#f-desc').value = a.description || '';
+  $('#f-visible').value = (a.visible !== false) ? 'true' : 'false';
+  $('#editor-hint').textContent = '';
+}
+$('#btn-add').addEventListener('click', () => { editingId = null; showEditor('上架新應用', null); });
+$('#btn-cancel-edit').addEventListener('click', () => { $('#editor-card').hidden = true; editingId = null; });
+function startEdit(id) {
+  const a = apps.find(x => x.id === id);
+  if (!a) return;
+  editingId = id;
+  showEditor('編輯：' + a.name, a);
+  $('#editor-card').scrollIntoView({ behavior: 'smooth' });
+}
+
+$('#btn-save-app').addEventListener('click', async () => {
+  const id = ($('#f-id').value || '').trim().toLowerCase();
+  if (!id) { alert('請填應用 ID'); return; }
+  const obj = {
+    id,
+    name: ($('#f-name').value || '').trim(),
+    platform: $('#f-platform').value,
+    githubRepo: ($('#f-repo').value || '').trim(),
+    version: ($('#f-version').value || '').trim(),
+    size: ($('#f-size').value || '').trim(),
+    minSdk: ($('#f-minsdk').value || '').trim(),
+    maxSdk: ($('#f-maxsdk').value || '').trim(),
+    icon: ($('#f-icon').value || '').trim(),
+    file: ($('#f-file').value || '').trim(),
+    description: ($('#f-desc').value || '').trim(),
+    visible: $('#f-visible').value === 'true',
+    updated: new Date().toISOString().slice(0, 10),
+  };
+  // 若 file 不是完整 http 且給了 githubRepo → 自動向 GitHub 解析
+  if (obj.githubRepo && !/^https?:\/\//i.test(obj.file || '')) {
+    $('#editor-hint').textContent = '正在向 GitHub 解析圖片與安裝包直鏈…';
+    try {
+      const resolved = await resolveLinks(obj);
+      obj.icon = resolved.icon || obj.icon;
+      obj.file = resolved.file || obj.file;
+      if (resolved.file) $('#editor-hint').textContent = '已解析直鏈：' + resolved.file;
+    } catch (e) {
+      $('#editor-hint').textContent = 'GitHub 解析失敗（仍會儲存）：' + e.message;
+    }
+  }
+  try {
+    await set(ref(db, 'myapps/apps/' + id), obj);
+    $('#editor-card').hidden = true;
+    $('#status-text').textContent = '✅ 已儲存到 Firebase：' + obj.name;
+  } catch (e) {
+    $('#editor-hint').textContent = '❌ 寫入 Firebase 失敗：' + e.message;
+  }
+});
+
+/* ---------- 載入 ---------- */
+function load() {
+  onValue(APPS_REF, snap => {
+    const v = snap.val() || {};
+    apps = Array.isArray(v) ? v.filter(Boolean) : Object.values(v);
+    apps.sort((a, b) => String(a.id).localeCompare(String(b.id)));
+    appRows();
+    $('#status-text').textContent = `✅ 已連上 Firebase（${apps.length} 個應用）`;
+  }, err => {
+    $('#status-text').textContent = '❌ 讀取 Firebase 失敗：' + err.message;
+  });
+}
+$('#btn-load').addEventListener('click', () => location.reload());
+load();
 </script>
 </body>
 </html>
