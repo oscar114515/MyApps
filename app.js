@@ -100,6 +100,11 @@
     return [];
   }
 
+  /* 上架/下架：visible=false 的應用在前台完全隱藏（詳情頁顯示「已下架」） */
+  function isVisible(a) {
+    return !(a && a.visible === false);
+  }
+
   /* 判断下载链接类型：github = 站点内直下；mega = 跳转解密 */
   function linkType(url) {
     if (!url) return 'none';
@@ -161,6 +166,7 @@
 
     var kw = (keyword || '').trim().toLowerCase();
     var list = apps.filter(function (a) {
+      if (!isVisible(a)) return false;
       if (!kw) return true;
       return (a.name || '').toLowerCase().indexOf(kw) > -1 ||
         (a.package || '').toLowerCase().indexOf(kw) > -1 ||
@@ -196,6 +202,17 @@
     var params = new URLSearchParams(location.search);
     var id = params.get('id');
     var app = apps.filter(function (a) { return a.id === id; })[0];
+
+    if (app && !isVisible(app)) {
+      root.innerHTML =
+        '<div class="module">' +
+          '<div class="module-title"><span class="name">本应用已下架</span></div>' +
+          '<p class="desc-text">该应用已下架，暂时无法下载。请返回首页看看其它应用。</p>' +
+          '<div style="padding:12px 16px 0"><a class="back-link" href="index.html" style="padding:0">← 返回全部应用</a></div>' +
+        '</div>';
+      document.title = '已下架 - MyApps';
+      return;
+    }
 
     if (!app) {
       root.innerHTML =
@@ -352,7 +369,7 @@
       : '';
 
     /* 相关推荐 */
-    var others = apps.filter(function (a) { return a.id !== app.id; });
+    var others = apps.filter(function (a) { return a.id !== app.id && isVisible(a); });
     var rec = others.length
       ? '<div class="module">' +
           '<div class="module-title"><span class="name">相关推荐</span></div>' +
@@ -484,7 +501,7 @@
           var qp = new URLSearchParams(location.search);
           var aid = qp.get('id');
           var wantV = qp.get('v');
-          var app2 = apps.filter(function (a) { return String(a.id) === String(aid); })[0];
+          var app2 = apps.filter(function (a) { return String(a.id) === String(aid) && isVisible(a); })[0];
           if (app2) {
             var vs = getVersions(app2);
             var v2 = vs[0];

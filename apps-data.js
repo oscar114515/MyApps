@@ -38,7 +38,8 @@ window.__APPS_FALLBACK__ = [
         "到 U 盤根目錄雙擊 UsbVault.exe，選語言 → 設定密碼（至少 6 位，請記牢）",
         "把要保護的檔案放進 U 盤，按「上鎖」；以後輸入密碼即可「解鎖」還原"
       ]
-    }
+    },
+    "visible": true
   },
   {
     "id": "example-app",
