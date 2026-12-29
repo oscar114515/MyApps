@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>应用详情 - MyApps</title>
+<meta name="theme-color" content="#24cd77">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header" id="site-header">
+  <div class="header-wrap">
+    <a class="logo" href="index.html" aria-label="首页">
+      <span class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+      </span>
+      <span class="logo-text">MyApps</span>
+    </a>
+    <div class="header-search">
+      <input id="search-input" type="search" placeholder="搜索应用名称、包名…" autocomplete="off">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    </div>
+  </div>
+</header>
+
+<main class="main-body" id="detail-root">
+  <!-- 详情内容由 app.js 渲染 -->
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="footer-info">© <span id="year"></span> MyApps · 个人应用下载站 · 所有应用均为自行开发</p>
+  </div>
+</footer>
+
+<script src="apps-data.js"></script>
+<script src="app.js"></script>
+<script>
+  (function () {
+    var input = document.getElementById('search-input');
+    if (!input) return;
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && input.value.trim()) {
+        location.href = 'index.html?q=' + encodeURIComponent(input.value.trim());
+      }
+    });
+  })();
+</script>
+</body>
+</html>

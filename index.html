@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的应用下载站 - APK 下载</title>
+<meta name="theme-color" content="#24cd77">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header" id="site-header">
+  <div class="header-wrap">
+    <a class="logo" href="index.html" aria-label="首页">
+      <span class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+      </span>
+      <span class="logo-text">MyApps</span>
+    </a>
+    <div class="header-search">
+      <input id="search-input" type="search" placeholder="搜索应用名称、包名…" autocomplete="off">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    </div>
+  </div>
+</header>
+
+<main class="main-body">
+  <div class="page-col">
+    <div class="module">
+      <div class="module-title">
+        <h1 class="name">全部应用</h1>
+        <span id="app-count" class="count"></span>
+      </div>
+      <div id="app-grid" class="app-grid"></div>
+      <div id="empty-state" class="empty-state" hidden>
+        <div class="empty-icon">🔍</div>
+        <p>没有找到匹配的应用</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="footer-info">© <span id="year"></span> MyApps · 个人应用下载站 · 所有应用均为自行开发</p>
+  </div>
+</footer>
+
+<script src="apps-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
