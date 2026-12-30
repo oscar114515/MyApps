@@ -6,6 +6,9 @@
   var apps = [];
   var OS_OPTIONS = {};   // 预设的系统版本选项，来自 apps.json 的 osOptions
 
+  /* 开发者名称：全部应用统一固定显示（写死在网页里，不用数据里的 developer 字段） */
+  var STUDIO_NAME = '梁喆同學工作室';
+
   /* 内置的系统版本选项（apps.json 没写 osOptions 时用它） */
   var DEFAULT_OS_OPTIONS = {
     Android: ['Android 5.0', 'Android 6.0', 'Android 7.0', 'Android 8.0', 'Android 9.0', 'Android 10', 'Android 11', 'Android 12', 'Android 13', 'Android 14', 'Android 15', 'Android 16'],
@@ -252,7 +255,7 @@
           iconHtml(app, 'app-icon') +
           '<div class="app-head-info">' +
             '<h1>' + escapeHtml(app.name) + '</h1>' +
-            (app.developer ? '<div class="dev">' + escapeHtml(app.developer) + '</div>' : '') +
+            '<div class="dev">' + escapeHtml(STUDIO_NAME) + '</div>' +
             '<div class="pkg">' + escapeHtml(app.package || '') + '</div>' +
             (app.description ? '<div class="summary">' + escapeHtml(app.description.replace(/\n+/g, ' ')) + '</div>' : '') +
           '</div>' +
@@ -368,7 +371,7 @@
       ['大小', app.size],
       ['更新日期', app.updated],
       ['包名', app.package],
-      ['开发者', app.developer],
+      ['开发者', STUDIO_NAME],
       ['最低系统', app.minSdk],
       ['下载量', app.downloads]
     ];
