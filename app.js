@@ -98,22 +98,17 @@
     return platformOf(app) === 'Windows' ? 'EXE' : 'APK';
   }
 
-  /* 平台图标：Windows 徽标 / Android 机器人（简单 SVG，和评分位置同尺寸） */
+  /* 平台图标：官方 Windows 徽标 / 官方 Android 机器人（半透明） */
+  var WIN_PATH = "M0 0h11.377v11.372H0Zm12.623 0H24v11.372H12.623ZM0 12.623h11.377V24H0Zm12.623 0H24V24H12.623";
+  var ANDROID_PATH = "M18.44 5.559q-1.015 1.748-2.028 3.498q-.055-.023-.111-.043a12.1 12.1 0 0 0-8.68.033C7.537 8.897 5.868 6.026 5.6 5.56a1 1 0 0 0-.141-.19a1.104 1.104 0 0 0-1.768 1.298c1.947 3.37-.096-.216 1.948 3.36c.017.03-.495.263-1.393 1.017C2.9 12.176.452 14.772 0 18.99h24a11.7 11.7 0 0 0-.746-3.068a12.1 12.1 0 0 0-2.74-4.184a12 12 0 0 0-2.131-1.687c.66-1.122 1.312-2.256 1.965-3.385a1.11 1.11 0 0 0-.008-1.12a1.1 1.1 0 0 0-.852-.532c-.522-.054-.939.313-1.049.545m-.04 8.46c.395.593.324 1.331-.156 1.65c-.48.32-1.188.1-1.582-.493s-.324-1.33.156-1.65c.473-.316 1.182-.11 1.582.494m-11.193-.492c.48.32.55 1.058.156 1.65c-.394.593-1.103.815-1.584.495c-.48-.32-.55-1.058-.156-1.65c.4-.603 1.109-.811 1.584-.495";
   function platformIconHtml(platform) {
     if (platform === 'Windows') {
       return '<svg class="plat-ico plat-win" viewBox="0 0 24 24" aria-label="Windows">' +
-        '<path d="M3 5.5l7.5-1v6.6H3zM11.5 4.3L21 3v8.1h-9.5zM3 12.6h7.5v6.6L3 18.2zM11.5 12.6H21V21l-9.5-1.3z"/>' +
+        '<path d="' + WIN_PATH + '"/>' +
         '</svg>';
     }
     return '<svg class="plat-ico plat-android" viewBox="0 0 24 24" aria-label="Android">' +
-      '<path d="M7.5 9h9v8.5a1.4 1.4 0 0 1-1.4 1.4H8.9A1.4 1.4 0 0 1 7.5 17.5z"/>' +
-      '<path d="M9.2 8.2h5.6c0-1.5-1.2-2.7-2.8-2.7S9.2 6.7 9.2 8.2z"/>' +
-      '<path d="M9.8 2.2l1.3 1.8M14.2 2.2l-1.3 1.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
-      '<circle cx="10.2" cy="6.9" r=".55" fill="currentColor"/><circle cx="13.8" cy="6.9" r=".55" fill="currentColor"/>' +
-      '<rect x="5.3" y="9.3" width="1.5" height="4.6" rx=".75"/>' +
-      '<rect x="17.2" y="9.3" width="1.5" height="4.6" rx=".75"/>' +
-      '<rect x="9.3" y="20.1" width="1.5" height="2.4" rx=".75"/>' +
-      '<rect x="13.2" y="20.1" width="1.5" height="2.4" rx=".75"/>' +
+      '<path d="' + ANDROID_PATH + '"/>' +
       '</svg>';
   }
 
