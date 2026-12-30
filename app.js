@@ -21,11 +21,25 @@
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  /* 图标地址解析：icon 为空时，自动从所属 GitHub 仓库的 icons/<id>.png 取 */
+  function iconSrc(app) {
+    if (app.icon) {
+      if (/^https?:\/\//i.test(app.icon)) return app.icon;
+      if (app.githubRepo) return 'https://raw.githubusercontent.com/' + app.githubRepo + '/main/' + app.icon;
+      return app.icon;
+    }
+    if (app.githubRepo && app.id) {
+      return 'https://raw.githubusercontent.com/' + app.githubRepo + '/main/icons/' + app.id + '.png';
+    }
+    return '';
+  }
+
   /* 图标：有图用图，没图用首字母占位 */
   function iconHtml(app, cls) {
     var ch = escapeHtml((app.name || '?').trim().charAt(0).toUpperCase());
-    if (app.icon) {
-      return '<div class="' + cls + '"><img src="' + escapeHtml(app.icon) +
+    var src = iconSrc(app);
+    if (src) {
+      return '<div class="' + cls + '"><img src="' + escapeHtml(src) +
         '" alt="' + escapeHtml(app.name) + '" onerror="this.parentNode.textContent=\'' + ch + '\'"></div>';
     }
     return '<div class="' + cls + '">' + ch + '</div>';
