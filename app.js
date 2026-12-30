@@ -98,6 +98,34 @@
     return platformOf(app) === 'Windows' ? 'EXE' : 'APK';
   }
 
+  /* 平台图标：Windows 徽标 / Android 机器人（简单 SVG，和评分位置同尺寸） */
+  function platformIconHtml(platform) {
+    if (platform === 'Windows') {
+      return '<svg class="plat-ico plat-win" viewBox="0 0 24 24" aria-label="Windows">' +
+        '<path d="M3 5.5l7.5-1v6.6H3zM11.5 4.3L21 3v8.1h-9.5zM3 12.6h7.5v6.6L3 18.2zM11.5 12.6H21V21l-9.5-1.3z"/>' +
+        '</svg>';
+    }
+    return '<svg class="plat-ico plat-android" viewBox="0 0 24 24" aria-label="Android">' +
+      '<path d="M7.5 9h9v8.5a1.4 1.4 0 0 1-1.4 1.4H8.9A1.4 1.4 0 0 1 7.5 17.5z"/>' +
+      '<path d="M9.2 8.2h5.6c0-1.5-1.2-2.7-2.8-2.7S9.2 6.7 9.2 8.2z"/>' +
+      '<path d="M9.8 2.2l1.3 1.8M14.2 2.2l-1.3 1.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<circle cx="10.2" cy="6.9" r=".55" fill="currentColor"/><circle cx="13.8" cy="6.9" r=".55" fill="currentColor"/>' +
+      '<rect x="5.3" y="9.3" width="1.5" height="4.6" rx=".75"/>' +
+      '<rect x="17.2" y="9.3" width="1.5" height="4.6" rx=".75"/>' +
+      '<rect x="9.3" y="20.1" width="1.5" height="2.4" rx=".75"/>' +
+      '<rect x="13.2" y="20.1" width="1.5" height="2.4" rx=".75"/>' +
+      '</svg>';
+  }
+
+  /* 版本栈：把该应用所有版本号竖排成一列（在平台图标旁边） */
+  function verStackHtml(app) {
+    var vs = getVersions(app);
+    if (!vs.length) return '';
+    return vs.map(function (v, i) {
+      return '<span class="ver-chip' + (i === 0 ? ' is-current' : '') + '">v' + escapeHtml(v.version || '-') + '</span>';
+    }).join('');
+  }
+
   /* 取某个平台的系统版本选项（预留接口用） */
   function osOptionsFor(platform) {
     var key = (platform || '').trim();
@@ -198,7 +226,7 @@
           '<div class="app-pkg">' + escapeHtml(a.package || '') + '</div>' +
           '<div class="app-intro">' + escapeHtml((a.description || '').replace(/\n+/g, ' ')) + '</div>' +
           '<div class="app-meta">' +
-            (a.rating ? '<span class="score">★ ' + escapeHtml(a.rating) + '</span>' : '') +
+            '<span class="plat">' + platformIconHtml(platformOf(a)) + '</span>' +
             (a.downloads ? '<span>' + escapeHtml(a.downloads) + ' 次下载</span>' : '') +
             (a.size ? '<span>' + escapeHtml(a.size) + '</span>' : '') +
           '</div>' +
@@ -265,9 +293,13 @@
     var stats =
       '<div class="stats">' +
         '<div class="stat"><div class="head">' + safe + '</div><div class="desc">安全认证</div></div>' +
-        (app.rating
-          ? '<div class="stat"><div class="head"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .9-5 4.8 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.8 7-.9z"/></svg>' + escapeHtml(app.rating) + '</div><div class="desc">评分</div></div>'
-          : '') +
+        '<div class="stat plat-stat">' +
+          '<div class="plat-block">' +
+            '<span class="plat-ico-wrap">' + platformIconHtml(platformOf(app)) + '</span>' +
+            '<div class="ver-stack">' + verStackHtml(app) + '</div>' +
+          '</div>' +
+          '<div class="desc">' + (platformOf(app) === 'Windows' ? 'Windows' : 'Android') + '</div>' +
+        '</div>' +
         (app.downloads
           ? '<div class="stat"><div class="head">' + escapeHtml(app.downloads) + '</div><div class="desc">下载量</div></div>'
           : '') +
